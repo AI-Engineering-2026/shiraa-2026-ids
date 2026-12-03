@@ -2571,3 +2571,584 @@ input:disabled {
     background: var(--surface-2);
   }
 }
+
+/* Mobile Layout (<= 768px and <= 420px) — desktop (> 768px) untouched */
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100%;
+    font-size: 14px;
+  }
+
+  .app-shell,
+  .workspace,
+  .content-area,
+  .tab-pane,
+  .panel,
+  .live-banner-panel,
+  .stat-glow-card,
+  .core-card,
+  .val-item,
+  .modal-card,
+  .footer,
+  .control-grid > *,
+  .charts-grid > *,
+  .monitor-grid > *,
+  .live-main-grid > * {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .content-area {
+    padding-block: 12px 20px;
+    padding-inline: 12px;
+    gap: 12px;
+  }
+
+  .panel,
+  .live-banner-panel,
+  .stat-glow-card,
+  .core-card,
+  .val-item,
+  .modal-card {
+    padding-block: 12px;
+    padding-inline: 14px;
+  }
+
+  .footer {
+    padding-block: 12px 16px;
+    padding-inline: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Compact top brand + horizontal scrollable tab bar */
+  .sidebar {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    position: static;
+    overflow: visible;
+    border-inline-end: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-brand {
+    min-height: 38px;
+    padding-block: 6px;
+    padding-inline: 12px;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 26px;
+    height: 26px;
+  }
+
+  .brand-kicker {
+    font-size: 11px;
+  }
+
+  .brand-short {
+    font-size: 13px;
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+    gap: 4px;
+    padding-block: 6px;
+    padding-inline: 12px;
+    scrollbar-width: thin;
+  }
+
+  .nav-item {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 40px;
+    padding-block: 6px;
+    padding-inline: 12px;
+    gap: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .nav-label {
+    flex: 0 0 auto;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+  }
+
+  .nav-item.active::before {
+    inset-inline: 8px;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    height: 2px;
+  }
+
+  /* Top header row & chips */
+  .topbar {
+    flex-wrap: wrap;
+    min-height: 0;
+    padding-block: 8px;
+    padding-inline: 12px;
+    gap: 6px;
+  }
+
+  .topbar-titles,
+  .title-row {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .topbar h1 {
+    font-size: 15px;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+
+  .badge-proto {
+    font-size: 11px;
+    padding-block: 2px;
+    padding-inline: 8px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .status-chip {
+    max-width: 100%;
+    min-width: 0;
+    height: 28px;
+    padding-inline: 8px;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-chip > .ltr-token,
+  #liveRefreshStampText {
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Tap targets (>= 40px) & form controls */
+  .btn,
+  .btn-sm,
+  .pill,
+  .toggle-pill,
+  .seed-btn,
+  .admin-login-link {
+    min-height: 40px;
+    height: auto;
+  }
+
+  .icon-btn,
+  .modal-close-btn {
+    min-width: 40px;
+    min-height: 40px;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  select,
+  input[type="search"],
+  input[type="text"] {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    height: 40px;
+    font-size: 14px;
+    text-overflow: ellipsis;
+  }
+
+  /* Control strip, calibration profile & threshold stack, sample buttons */
+  .controls-side,
+  .control-block {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .upload-zone {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-block: 12px;
+    padding-inline: 12px;
+  }
+
+  .upload-zone .btn {
+    width: 100%;
+  }
+
+  .sample-head-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .sample-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .sample-btns .sample-btn {
+    flex: 1 1 45%;
+    min-width: 0;
+    padding-block: 8px;
+    padding-inline: 10px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .calib-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .calib-row > .field,
+  .field {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Banners, synthetic notes & callouts */
+  .badge-synthetic {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-radius: var(--r-ctrl);
+    padding-block: 5px;
+    padding-inline: 8px;
+    line-height: 1.35;
+    max-width: 100%;
+    text-align: start;
+  }
+
+  .callout,
+  .synthetic-active-banner,
+  .sensor-calib-notice,
+  .calib-note-box,
+  .synthetic-mini-note,
+  .warnings-list,
+  .sensor-warnings-box,
+  .alert {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding-block: 10px;
+    padding-inline: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .calib-note-box p,
+  .calib-note-box strong,
+  .callout-body,
+  .live-explain-box,
+  .live-explain-box p,
+  .sensors-banner-title,
+  .sensors-banner-sub {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  /* Empty hero state */
+  .empty-hero {
+    padding-block: 20px;
+    padding-inline: 14px;
+  }
+
+  .empty-hero h2 {
+    font-size: 17px;
+  }
+
+  .empty-hero-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .empty-hero-actions .btn {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+    padding-block: 8px;
+    padding-inline: 12px;
+    line-height: 1.3;
+  }
+
+  /* Live & Sensors banners and controls */
+  .live-banner-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .live-controls-bar {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .live-server-select-wrap {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    min-height: 40px;
+    height: auto;
+    padding-block: 0;
+    padding-inline: 10px;
+  }
+
+  .live-server-select-wrap select {
+    min-width: 0;
+    flex: 1;
+    width: 100%;
+    min-height: 40px;
+    height: 40px;
+  }
+
+  .toggle-pill {
+    max-width: 100%;
+    padding-block: 6px;
+    padding-inline: 10px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  /* KPI grids (max 2 columns) & single-column chart/monitor grids */
+  .stats-grid-4,
+  .stats-grid-5,
+  .cores-grid-4,
+  .val-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .control-grid,
+  .charts-grid,
+  .monitor-grid,
+  .live-main-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .stat-glow-card {
+    min-height: 0;
+    gap: 6px;
+  }
+
+  .stat-number {
+    font-size: 22px;
+    overflow-wrap: anywhere;
+  }
+
+  .stat-number-md {
+    font-size: 17px;
+  }
+
+  .stat-tag {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+
+  .svg-chart-wrap {
+    height: 210px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .chart-tooltip {
+    min-width: 0;
+    max-width: calc(100vw - 32px);
+  }
+
+  .legend-inline {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hist-row {
+    grid-template-columns: 62px minmax(0, 1fr) 70px;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .threat-card,
+  .live-event-card {
+    padding-block: 10px;
+    padding-inline: 12px;
+  }
+
+  .threat-card-top,
+  .threat-main,
+  .host-top,
+  .host-stats,
+  .live-event-top {
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .threat-Endpoints,
+  .threat-title,
+  .live-event-sub {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Filter bars, search inputs & horizontal-scroll tables */
+  .section-head,
+  .filter-bar,
+  .export-btns {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .export-btns .btn {
+    flex: 1 1 45%;
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+    padding-block: 8px;
+    padding-inline: 10px;
+    line-height: 1.25;
+  }
+
+  .filter-inputs,
+  .schema-search-wrap {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pill-tabs {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .pill {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .data-table {
+    font-size: 12px;
+    min-width: 520px;
+  }
+
+  .data-table thead th {
+    font-size: 11px;
+    padding-block: 8px;
+    padding-inline: 8px;
+    height: auto;
+    min-height: 34px;
+    white-space: nowrap;
+  }
+
+  .data-table tbody td {
+    font-size: 12px;
+    padding-block: 8px;
+    padding-inline: 8px;
+    height: auto;
+    min-height: 40px;
+  }
+
+  #flowsTable tbody td,
+  #liveAlertsTable tbody td,
+  #sensorsTable tbody td {
+    white-space: nowrap;
+  }
+
+  #flowsTable tbody tr.seed-detail-row td {
+    white-space: normal;
+  }
+
+  /* Modals & toasts */
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal-actions {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .modal-actions .btn {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .toast-region {
+    inset-inline: 12px;
+    bottom: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .stats-grid-4,
+  .stats-grid-5,
+  .cores-grid-4,
+  .val-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .topbar h1 {
+    font-size: 14px;
+  }
+
+  .nav-item {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}
+
