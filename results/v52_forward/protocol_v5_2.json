@@ -1,0 +1,39 @@
+{
+ "version": "v5.2",
+ "split_mode": "forward",
+ "attempted_policy": "Attempted = benign in training (hard negatives) and in the primary test metrics; results without Attempted reported as a secondary row; A9 trains without it",
+ "primary_operating_point": "per-network threshold: pure-benign validation FPR <= 0.1%",
+ "primary_fpr": 0.001,
+ "fpr_budgets": [
+  0.0001,
+  0.001,
+  0.01
+ ],
+ "threshold_rule": "each network (2017 / 2018) gets its own threshold from its own pure-benign validation flows; Attempted excluded from calibration, counted as benign at test",
+ "epoch_selection": "max mean-over-networks validation recall at the primary threshold; tie -> validation PR-AUC",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "epochs_main": 6,
+ "epochs_ablation": 4,
+ "ablation_seeds": {
+  "A0": 3,
+  "A5": 3,
+  "A6": 3,
+  "A7": 3,
+  "A8": 3,
+  "A9": 3,
+  "others": 1
+ },
+ "baselines": [
+  "B1 LightGBM flow-only",
+  "B2 LightGBM flow + history statistics (32/128)"
+ ],
+ "baseline_seeds": 3,
+ "test_rule": "test is scored once per trained model; nothing is tuned on test",
+ "primary_report": "mean ± std over the 3 seeds at the per-network 0.1% threshold",
+ "ensemble_rule": "pre-registered secondary rows: mean of the 3 seeds' scores; per-network thresholds from the mean validation scores, same budgets",
+ "baseline_full_test": "B2 LightGBM flow + history statistics (32/128): same recipe as C-9b, 3 seeds + ensemble, scored on the FULL test with the same threshold rule"
+}

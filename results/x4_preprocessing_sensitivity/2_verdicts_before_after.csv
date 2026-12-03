@@ -1,0 +1,7 @@
+scope,pair,before,after_targets_only,after_all_folds,C4_changed
+all 6 folds,NN vs B2,B2 better than NN,no clear difference,no clear difference,True
+all 6 folds,NN vs AD,no clear difference,no clear difference,no clear difference,False
+all 6 folds,B2 vs AD,B2 better than AD,B2 better than AD,B2 better than AD,False
+without F4_Web,NN vs B2,B2 better than NN,no clear difference,no clear difference,True
+without F4_Web,NN vs AD,no clear difference,no clear difference,no clear difference,False
+without F4_Web,B2 vs AD,B2 better than AD,B2 better than AD,B2 better than AD,False

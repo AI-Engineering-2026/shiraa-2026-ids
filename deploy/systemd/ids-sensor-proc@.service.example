@@ -1,0 +1,16 @@
+[Unit]
+Description=Layer-2 IDS processor for remote sensor %i
+After=docker.service
+Requires=docker.service
+
+[Service]
+EnvironmentFile=-/etc/ids/ids.env
+ExecStart=/opt/shiraa-ids/.venv/bin/python /opt/shiraa-ids/ids/ids_live.py --inbox --bundle /opt/shiraa-ids/ids_bundle_v2_ft --workdir /var/lib/ids/sensors/%i --config /var/lib/ids/sensors/%i/config.json
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=append:/var/lib/ids/sensors/%i/live.log
+StandardError=append:/var/lib/ids/sensors/%i/live.log
+
+[Install]
+WantedBy=multi-user.target

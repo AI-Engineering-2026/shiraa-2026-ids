@@ -1,0 +1,309 @@
+# =====================================================================
+# Example Nginx reverse-proxy configuration for Layer-2 IDS Dashboard
+# Place rate-limit zones in /etc/nginx/conf.d/ and server blocks in
+# /etc/nginx/sites-available/ids-demo.conf
+# =====================================================================
+
+# Shared rate-limit zones for IDS Hackathon Demo (ports 443 & 8449)
+limit_req_zone $binary_remote_addr zone=ids_sensor_upload:10m rate=10r/m;
+limit_req_zone $binary_remote_addr zone=ids_public_api:10m rate=10r/s;
+
+# =============================================
+# Nginx server blocks for IDS Hackathon Demo (ports 80 & 443)
+# File: /etc/nginx/sites-available/ids-demo-443
+# =============================================
+
+server {
+    listen 80 default_server;
+    server_name example.org;
+    return 301 https://example.org$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name example.org;
+
+    auth_basic "IDS Demo";
+        # auth_basic_user_file <configure-basic-auth-credentials-file>;
+    ssl_certificate     /etc/ssl/certs/example.org.crt;
+    ssl_certificate_key /etc/ssl/private/example.org.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_ciphers         HIGH:!aNULL:!MD5;
+
+    client_max_body_size 25m;
+
+    # Disable OpenAPI / Swagger docs
+    location = /api/docs {
+        auth_basic off;
+        return 404;
+    }
+
+    location = /openapi.json {
+        auth_basic off;
+        return 404;
+    }
+
+    location = /docs {
+        auth_basic off;
+        return 404;
+    }
+
+    # Prevent browser favicon probe from hitting Basic Auth catch-all
+    location = /favicon.ico {
+        auth_basic off;
+        log_not_found off;
+        access_log off;
+        return 204;
+    }
+
+    # Public: unmodified sensor installer script (GET/HEAD only)
+    location = /sensor/ids_sensor.sh {
+        auth_basic off;
+        limit_except GET HEAD {
+            deny all;
+        }
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "public";
+    }
+
+    # Sensor pcap.gz ingest: Bearer-token auth in app, 50m cap, 10r/m rate limit
+    location ~ ^/api/sensors/[a-z0-9-]+/upload$ {
+        auth_basic off;
+        client_max_body_size 50m;
+        proxy_request_buffering on;
+        limit_req zone=ids_sensor_upload burst=5 nodelay;
+        limit_req_status 429;
+
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "public";
+        proxy_read_timeout 120s;
+    }
+
+    # Public read-only UI & static assets (GET/HEAD only)
+    location = / {
+        auth_basic off;
+        limit_except GET HEAD {
+            deny all;
+        }
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "public";
+        proxy_read_timeout 120s;
+    }
+
+    location = /index.html {
+        auth_basic off;
+        limit_except GET HEAD {
+            deny all;
+        }
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "public";
+        proxy_read_timeout 120s;
+    }
+
+    location ^~ /static/ {
+        auth_basic off;
+        limit_except GET HEAD {
+            deny all;
+        }
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "public";
+        proxy_read_timeout 120s;
+    }
+
+    # Public read-only JSON/export APIs (GET/HEAD only, rate-limited, server-side pseudonymized)
+    location = /api/health {
+        auth_basic off;
+        limit_except GET HEAD {
+            deny all;
+        }
+        limit_req zone=ids_public_api burst=20 nodelay;
+        limit_req_status 429;
+
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "public";
+        proxy_read_timeout 120s;
+    }
+
+    location ^~ /api/live/ {
+        auth_basic off;
+        limit_except GET HEAD {
+            deny all;
+        }
+        limit_req zone=ids_public_api burst=20 nodelay;
+        limit_req_status 429;
+
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "public";
+        proxy_read_timeout 120s;
+    }
+
+    location ~ ^/api/sensors/[a-z0-9-]+/(status|alerts|events)$ {
+        auth_basic off;
+        limit_except GET HEAD {
+            deny all;
+        }
+        limit_req zone=ids_public_api burst=20 nodelay;
+        limit_req_status 429;
+
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "public";
+        proxy_read_timeout 120s;
+    }
+
+    location ^~ /api/sample/ {
+        auth_basic off;
+        limit_except GET HEAD {
+            deny all;
+        }
+        limit_req zone=ids_public_api burst=20 nodelay;
+        limit_req_status 429;
+
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "public";
+        proxy_read_timeout 120s;
+    }
+
+    location ^~ /api/export/ {
+        auth_basic off;
+        limit_except GET HEAD {
+            deny all;
+        }
+        limit_req zone=ids_public_api burst=20 nodelay;
+        limit_req_status 429;
+
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "public";
+        proxy_read_timeout 120s;
+    }
+
+    # Split /api/sensors: GET/HEAD -> public read-only; POST (or other methods) -> Basic Auth admin
+    location = /api/sensors {
+        error_page 418 = @ids_admin_backend;
+        if ($request_method !~ ^(GET|HEAD)$) {
+            return 418;
+        }
+        auth_basic off;
+        limit_req zone=ids_public_api burst=20 nodelay;
+        limit_req_status 429;
+
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "public";
+        proxy_read_timeout 120s;
+    }
+
+    # Named admin backend for method-dispatched routes (HTTP Basic Auth required)
+    location @ids_admin_backend {
+        auth_basic "IDS Demo";
+        # auth_basic_user_file <configure-basic-auth-credentials-file>;
+        client_max_body_size 25m;
+
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "admin";
+        proxy_read_timeout 120s;
+    }
+
+    # Admin login entrypoint & authenticated /admin/api/* proxy (HTTP Basic Auth required)
+    location = /admin {
+        auth_basic "IDS Demo";
+        # auth_basic_user_file <configure-basic-auth-credentials-file>;
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "admin";
+        proxy_read_timeout 120s;
+    }
+
+    location ^~ /admin/api/ {
+        auth_basic "IDS Demo";
+        # auth_basic_user_file <configure-basic-auth-credentials-file>;
+        client_max_body_size 25m;
+
+        proxy_pass         http://127.0.0.1:8769/api/;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "admin";
+        proxy_read_timeout 120s;
+    }
+
+    # Protected fallback (POST /api/analyze, revoke, delete, and all other paths require Basic Auth)
+    location / {
+        auth_basic "IDS Demo";
+        # auth_basic_user_file <configure-basic-auth-credentials-file>;
+        client_max_body_size 25m;
+
+        proxy_pass         http://127.0.0.1:8769;
+        proxy_http_version 1.1;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_set_header   X-IDS-Role "admin";
+        proxy_read_timeout 120s;
+    }
+}

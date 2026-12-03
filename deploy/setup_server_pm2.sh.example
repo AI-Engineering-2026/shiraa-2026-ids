@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR="${APP_DIR:-/opt/shiraa-ids}"
+APP_NAME="ids-hackathon-demo"
+PORT="${PORT:-8769}"
+
+echo "============================================================"
+echo " Setting up AI-Powered Network Threat Detection Agent"
+echo " Target Dir : ${APP_DIR}"
+echo " Bind       : 127.0.0.1:${PORT} (proxied via nginx TLS)"
+echo "============================================================"
+
+cd "${APP_DIR}"
+chmod 700 "${APP_DIR}"
+
+echo "[1/5] Checking system packages (python3-venv, libgomp1)..."
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq python3-venv python3-pip libgomp1 >/dev/null
+
+if ! command -v pm2 >/dev/null 2>&1; then
+    echo "[2/5] Installing Node.js & PM2..."
+    apt-get install -y -qq nodejs npm >/dev/null
+    npm install -g pm2 >/dev/null
+else
+    echo "[2/5] PM2 already installed: $(pm2 -v)"
+fi
+
+echo "[3/5] Creating isolated Python virtual environment (.venv)..."
+python3 -m venv .venv
+./.venv/bin/pip install --upgrade pip -q
+./.venv/bin/pip install -r requirements.txt -q
+
+echo "[4/5] Running automated bundle & inference verification..."
+./.venv/bin/python scripts/verify_all.py
+
+echo "[5/5] Starting service under PM2 (127.0.0.1 loopback only)..."
+pm2 delete "${APP_NAME}" >/dev/null 2>&1 || true
+pm2 start ./.venv/bin/python --name "${APP_NAME}" --cwd "${APP_DIR}" -- \
+    -m demo_app.server --host 127.0.0.1 --port "${PORT}"
+pm2 save
+
+if command -v ufw >/dev/null 2>&1; then
+    ufw delete allow "${PORT}/tcp" >/dev/null 2>&1 || true
+    ufw delete allow 8085/tcp >/dev/null 2>&1 || true
+fi
+
+echo ""
+echo "============================================================"
+echo " DEPLOYMENT COMPLETE (PM2 ONLINE — LOOPBACK ONLY)"
+echo " Local Bind : http://127.0.0.1:${PORT}"
+echo " Public URL : https://example.org/ (Public Read-Only + Basic Auth on /admin)"
+echo " Manage     : pm2 status | pm2 logs ${APP_NAME}"
+echo "============================================================"

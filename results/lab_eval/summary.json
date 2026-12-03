@@ -1,0 +1,16 @@
+{
+ "benign_day": "2026-11-25 00:00-16:00 UTC, clean, no attack",
+ "benign_flows_nokismet": 12094,
+ "benign_flows_kismet": 26054,
+ "attack_sessions": 2,
+ "cic_threshold_nn": 0.02325,
+ "calibrated_threshold_nn": 0.4,
+ "nn_fpr_cic": 0.0477,
+ "nn_fpr_cal04": 0.0089,
+ "detection_at_04": {
+  "portscan": 0.9999,
+  "dos": 0.9838,
+  "ssh_bruteforce": 0.9934,
+  "web_attack": 0.9933
+ }
+}

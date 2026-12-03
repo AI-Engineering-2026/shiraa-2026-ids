@@ -1,0 +1,56 @@
+step,check,ok,detail
+1,friday: parquet rows == array rows,True,"547,557"
+1,monday: parquet rows == array rows,True,"371,624"
+1,thursday: parquet rows == array rows,True,"362,076"
+1,tuesday: parquet rows == array rows,True,"322,078"
+1,wednesday: parquet rows == array rows,True,"496,641"
+1,Friday-02-03-2018: parquet rows == array rows,True,"6,311,371"
+1,Friday-16-02-2018: parquet rows == array rows,True,"7,390,266"
+1,Friday-23-02-2018: parquet rows == array rows,True,"5,973,872"
+1,Thursday-01-03-2018: parquet rows == array rows,True,"6,551,401"
+1,Thursday-15-02-2018: parquet rows == array rows,True,"5,410,102"
+1,Thursday-22-02-2018: parquet rows == array rows,True,"6,071,153"
+1,Tuesday-20-02-2018: parquet rows == array rows,True,"6,054,702"
+1,Wednesday-14-02-2018: parquet rows == array rows,True,"5,898,350"
+1,Wednesday-21-02-2018: parquet rows == array rows,True,"6,962,593"
+1,Wednesday-28-02-2018: parquet rows == array rows,True,"6,568,726"
+1,reader check: global statistics recomputed from Layer-1 files == scaler.json (forward training days),True,"max |dmean| 6.13e-14, max |dstd| 6.46e-14"
+3,F1_DoS: every feature dropped as constant is also constant on the fold's training days,False,['Bwd URG Flags']
+3,F2_DDoS: every feature dropped as constant is also constant on the fold's training days,False,['Bwd URG Flags']
+3,F3_BruteForce: every feature dropped as constant is also constant on the fold's training days,False,['Bwd URG Flags']
+3,F4_Web: every feature dropped as constant is also constant on the fold's training days,True,1 dropped
+3,F5_Scan: every feature dropped as constant is also constant on the fold's training days,True,1 dropped
+3,F6_Botnet: every feature dropped as constant is also constant on the fold's training days,False,['Bwd URG Flags']
+1,"F1_DoS: raw Layer-1 values + the C-1 transform reproduce the stored arrays exactly (109,975 sampled rows)",True,
+1,"F2_DDoS: raw Layer-1 values + the C-1 transform reproduce the stored arrays exactly (109,981 sampled rows)",True,
+1,"F3_BruteForce: raw Layer-1 values + the C-1 transform reproduce the stored arrays exactly (109,981 sampled rows)",True,
+1,"F4_Web: raw Layer-1 values + the C-1 transform reproduce the stored arrays exactly (90,386 sampled rows)",True,
+1,"F5_Scan: raw Layer-1 values + the C-1 transform reproduce the stored arrays exactly (109,990 sampled rows)",True,
+1,"F6_Botnet: raw Layer-1 values + the C-1 transform reproduce the stored arrays exactly (109,988 sampled rows)",True,
+1,missing-value pattern identical before/after (only scaling differs),True,
+2,"F1_DoS: frozen pipeline reproduces the stored scores on sampled rows (NN 1e-3, B2/AD 1e-6)",True,"{'NN': 3.909505903720856e-05, 'B2': 0.0, 'AD': 0.0}"
+2,F1_DoS: counterfactual scores produced under the frozen criteria,True,
+2,F1_DoS: 'before' metrics recomputed here == lofo_runs.csv,True,
+2,F1_DoS: 'before' ROC-AUC recomputed here == lofo_auc.csv,True,
+2,"F2_DDoS: frozen pipeline reproduces the stored scores on sampled rows (NN 1e-3, B2/AD 1e-6)",True,"{'NN': 0.0, 'B2': 0.0, 'AD': 0.0}"
+2,F2_DDoS: counterfactual scores produced under the frozen criteria,True,
+2,F2_DDoS: 'before' metrics recomputed here == lofo_runs.csv,True,
+2,F2_DDoS: 'before' ROC-AUC recomputed here == lofo_auc.csv,True,
+2,"F3_BruteForce: frozen pipeline reproduces the stored scores on sampled rows (NN 1e-3, B2/AD 1e-6)",True,"{'NN': 0.0, 'B2': 0.0, 'AD': 0.0}"
+2,F3_BruteForce: counterfactual scores produced under the frozen criteria,True,
+2,F3_BruteForce: 'before' metrics recomputed here == lofo_runs.csv,True,
+2,F3_BruteForce: 'before' ROC-AUC recomputed here == lofo_auc.csv,True,
+2,"F4_Web: frozen pipeline reproduces the stored scores on sampled rows (NN 1e-3, B2/AD 1e-6)",True,"{'NN': 0.0, 'B2': 0.0, 'AD': 0.0}"
+2,F4_Web: counterfactual scores produced under the frozen criteria,True,
+2,F4_Web: 'before' metrics recomputed here == lofo_runs.csv,True,
+2,F4_Web: 'before' ROC-AUC recomputed here == lofo_auc.csv,True,
+2,"F5_Scan: frozen pipeline reproduces the stored scores on sampled rows (NN 1e-3, B2/AD 1e-6)",True,"{'NN': 0.0, 'B2': 0.0, 'AD': 0.0}"
+2,F5_Scan: counterfactual scores produced under the frozen criteria,True,
+2,F5_Scan: 'before' metrics recomputed here == lofo_runs.csv,True,
+2,F5_Scan: 'before' ROC-AUC recomputed here == lofo_auc.csv,True,
+2,"F6_Botnet: frozen pipeline reproduces the stored scores on sampled rows (NN 1e-3, B2/AD 1e-6)",True,"{'NN': 0.0, 'B2': 0.0, 'AD': 0.0}"
+2,F6_Botnet: counterfactual scores produced under the frozen criteria,True,
+2,F6_Botnet: 'before' metrics recomputed here == lofo_runs.csv,True,
+2,F6_Botnet: 'before' ROC-AUC recomputed here == lofo_auc.csv,True,
+2,'before' verdicts recomputed here == lofo_decisions.csv,True,
+0,frozen v6 results unchanged (MANIFEST_SHA256.txt),True,"213 files, 0 changed"

@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Powered Network Threat Detection Agent</title>
+  <link rel="stylesheet" href="static/styles.css" />
+</head>
+<body>
+  <!-- Top Prototype Notice (accessible text; visible pill in single-row topbar & footer) -->
+  <div class="sr-only">
+    <span data-i18n="proto_banner">
+      HACKATHON PROTOTYPE — Network flow threat detection — file analysis + live monitoring (60-s micro-batches)
+    </span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Persistent Command Center Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M8 12l2.5 2.5L16 9"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <span class="brand-kicker" data-i18n="sidebar_kicker">Flow Threat Agent</span>
+          <strong class="brand-short" data-i18n="sidebar_brand">Threat Matrix SOC</strong>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <button type="button" class="nav-item active" data-tab="overview">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <span class="nav-label" data-i18n="nav_overview">Command Overview</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="live">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="2"/>
+            <path d="M16.24 7.76a6 6 0 010 8.49m-8.48-.01a6 6 0 010-8.49m11.31-2.82a10 10 0 010 14.14m-14.14 0a10 10 0 010-14.14"/>
+          </svg>
+          <span class="nav-label" data-i18n="nav_live">Live Monitoring</span>
+          <span class="nav-badge hidden" id="navLiveBadge">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="sensors">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+            <line x1="6" y1="6" x2="6.01" y2="6"/>
+            <line x1="6" y1="18" x2="6.01" y2="18"/>
+          </svg>
+          <span class="nav-label" data-i18n="nav_sensors">Connected Servers</span>
+          <span class="nav-badge nav-badge-ok hidden" id="navSensorsBadge">1</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="flows">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span class="nav-label" data-i18n="nav_flows">Threats &amp; Flow Logs</span>
+          <span class="nav-badge hidden" id="navAlertBadge">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="schema">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+          </svg>
+          <span class="nav-label" data-i18n="nav_schema">83-Feature Validator</span>
+          <span class="nav-badge nav-badge-ok hidden" id="navSchemaBadge">83/83</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="calibration">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+          <span class="nav-label" data-i18n="nav_calib">Calibration &amp; Engine</span>
+        </button>
+      </nav>
+
+      <!-- Quick Sample Launcher in Sidebar -->
+      <div class="sidebar-samples">
+        <div class="sidebar-sec-title" data-i18n="lbl_quick_samples">Built-In Synthetic Samples</div>
+        <div class="synthetic-mini-note" data-i18n="synthetic_badge">
+          Synthetic demo data — hand-built feature vectors, not captured traffic
+        </div>
+        <button type="button" class="side-sample-btn sample-btn" data-sample="demo_csv">
+          <span class="sample-dot"></span>
+          <span class="ltr-token">Synthetic Sample (CSV · 300)</span>
+        </button>
+        <button type="button" class="side-sample-btn sample-btn" data-sample="demo_parquet">
+          <span class="sample-dot"></span>
+          <span class="ltr-token">Synthetic Sample (Parquet · 300)</span>
+        </button>
+        <button type="button" class="side-sample-btn sample-btn" data-sample="reordered_csv">
+          <span class="sample-dot"></span>
+          <span class="ltr-token">Shuffled Columns Test (120)</span>
+        </button>
+      </div>
+
+      <!-- System Status Card -->
+      <div class="sidebar-footer">
+        <div class="sys-status-box">
+          <div class="sys-status-row">
+            <span class="sys-status-lbl" data-i18n="sys_status_lbl">Engine Status</span>
+            <span class="sys-live-pill">
+              <span class="pulse-dot pulse-emerald"></span>
+              <span data-i18n="sys_active">Active</span>
+            </span>
+          </div>
+          <div class="sys-meta ltr-token" id="sidebarEngineMeta">ONNX + LightGBM (3×3)</div>
+          <div class="sys-meta ltr-token" id="sidebarShaMeta">SHA-256: 6/6 Verified</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Single-Row Top Bar -->
+      <header class="topbar">
+        <div class="topbar-titles">
+          <div class="title-row">
+            <h1>AI-Powered Network Threat Detection Agent</h1>
+            <span class="badge badge-proto" data-i18n="badge_prototype">Hackathon Prototype</span>
+          </div>
+          <p class="subtitle" data-i18n="subtitle">
+            Network flow threat detection — file analysis + live monitoring (60-s micro-batches) • Causal TCN + Patch Transformer + LightGBM B2 on 83 Flow Features
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <div class="status-chip" id="bundleChip" title="Cryptographic SHA-256 verification of unmodified model bundle">
+            <span class="pulse-dot pulse-emerald"></span>
+            <span class="ltr-token" id="bundleStatusText">SHA-256 Verified (6/6)</span>
+          </div>
+          <div class="status-chip" id="backendChip">
+            <span class="ltr-token" id="backendText">Engine: Loading...</span>
+          </div>
+          <button type="button" class="icon-btn" id="rerunBtn" aria-label="Re-run inference or refresh live view" title="Re-run inference or refresh live view">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/>
+              <polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+            </svg>
+          </button>
+          <button type="button" class="btn btn-lang" id="langToggleBtn" title="Switch interface language &amp; direction (RTL / LTR)">
+            <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+            </svg>
+            <span id="langToggleLabel">العربية (RTL)</span>
+          </button>
+          <a href="/admin" class="admin-login-link" id="adminLoginLink" title="Admin login">Admin</a>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- Persistent Upload & Calibration Strip (File Analysis Views) -->
+        <section class="panel control-grid" id="fileControlStrip">
+          <div class="upload-zone admin-only" id="dropZone" tabindex="0">
+            <input type="file" id="fileInput" accept=".csv,.parquet,.pq" hidden />
+            <div class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 16V4m0 0l-4 4m4-4l4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="upload-text">
+              <strong data-i18n="upload_title">Drop CSV or Parquet Network Flow File Here (Max 25 MB)</strong>
+              <span data-i18n="upload_hint">Validates 83 modified-CICFlowMeter features, column order &amp; timestamps • Defaults to Server 2 v2 calibration</span>
+            </div>
+            <button type="button" class="btn btn-primary" id="browseBtn" data-i18n="btn_browse">
+              Select CSV / Parquet
+            </button>
+          </div>
+
+          <div class="controls-side">
+            <div class="control-block">
+              <div class="sample-head-row">
+                <span class="block-label" data-i18n="lbl_quick_samples">Built-In Synthetic Samples (RFC-5737)</span>
+                <span class="badge badge-synthetic" data-i18n="synthetic_badge">
+                  Synthetic demo data — hand-built feature vectors, not captured traffic
+                </span>
+              </div>
+              <div class="sample-btns">
+                <button type="button" class="btn btn-secondary btn-sm sample-btn" data-sample="demo_csv">
+                  <span class="ltr-token">CSV · 300 Flows</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm sample-btn" data-sample="demo_parquet">
+                  <span class="ltr-token">Parquet · 300 Flows</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm sample-btn" data-sample="reordered_csv">
+                  <span class="ltr-token">Shuffled · 120 Flows</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="calib-row">
+              <div class="field">
+                <label for="profileSelect" data-i18n="lbl_profile">Calibration Profile</label>
+                <select id="profileSelect">
+                  <option value="server2_v2" selected>Server 2 calibration (v2)</option>
+                  <option value="cic_2017">CIC-2017 (v1, not v2)</option>
+                  <option value="cic_2018">CIC-2018 (v1, not v2)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="budgetSelect" data-i18n="lbl_budget">Operating Threshold</label>
+                <select id="budgetSelect"></select>
+              </div>
+            </div>
+
+            <div class="callout calib-note-box" id="calibProfileNoteBox">
+              <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <div class="callout-body">
+                <strong id="calibProfileLabelText">Server 2 calibration (v2)</strong>
+                <p id="calibProfileNoteText">
+                  NN threshold = 99th percentile of NN scores on the server's own outbound traffic (2026-11-28, 13,208 flows): about 1% of flows. B2 is not calibrated for this network and does not raise alarms in this profile.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Active Synthetic Sample Callout -->
+        <div id="activeSyntheticBanner" class="callout synthetic-active-banner hidden">
+          <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span class="badge badge-synthetic" data-i18n="synthetic_badge_short">Synthetic sample</span>
+          <span data-i18n="synthetic_badge">
+            Synthetic demo data — hand-built feature vectors, not captured traffic
+          </span>
+        </div>
+
+        <!-- Status / Validation Error Banner -->
+        <div id="statusAlert" class="alert hidden"></div>
+
+        <!-- Empty Welcome Prompt before first dataset load -->
+        <section id="emptyStateCard" class="panel empty-hero">
+          <div class="empty-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <polyline points="9 12 11 14 15 10"/>
+            </svg>
+          </div>
+          <h2 data-i18n="empty_title">Ready for Network Flow File Analysis or Live Monitoring</h2>
+          <p data-i18n="empty_desc">
+            Upload a real CSV/Parquet capture above (evaluated with Server 2 v2 calibration), inspect live 60-second micro-batch detections on Server 2, or run a synthetic test sample.
+          </p>
+          <div class="empty-hero-actions">
+            <button type="button" class="btn btn-primary" id="openLiveFromHeroBtn" data-i18n="btn_open_live">
+              Open Live Monitoring (60-s Micro-Batches)
+            </button>
+            <button type="button" class="btn btn-secondary sample-btn" data-sample="demo_csv" data-i18n="btn_launch_demo">
+              Run 300-Flow Synthetic Sample
+            </button>
+            <button type="button" class="btn btn-outline sample-btn" data-sample="reordered_csv" data-i18n="btn_launch_shuf">
+              Test Shuffled 83-Column Validator
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 1: COMMAND OVERVIEW ==================== -->
+        <div id="tab-overview" class="tab-pane active hidden">
+          <section class="stats-grid-4">
+            <article class="stat-glow-card">
+              <div class="stat-card-top">
+                <span class="stat-label" data-i18n="kpi_flows">Analyzed Network Flows</span>
+                <span class="stat-tag tag-blue ltr-token" id="kpiSourceBadge">CSV</span>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-number ltr-token" id="kpiTotalFlows">0</div>
+                <div class="stat-sub ltr-token" id="kpiFlowsMeta">—</div>
+              </div>
+            </article>
+
+            <article class="stat-glow-card">
+              <div class="stat-card-top">
+                <span class="stat-label" data-i18n="kpi_consensus">Flagged Threat Flows</span>
+                <span class="stat-tag tag-red" id="kpiAlertModeTag">NN Alert</span>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-number text-red ltr-token" id="kpiConsensus">0</div>
+                <div class="stat-sub ltr-token" id="kpiConsensusMeta">—</div>
+              </div>
+            </article>
+
+            <article class="stat-glow-card">
+              <div class="stat-card-top">
+                <span class="stat-label" data-i18n="kpi_models_split">Model Alerts (NN / B2)</span>
+                <span class="stat-tag ltr-token" id="kpiFprTag">Server 2 (v2)</span>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-number ltr-token" id="kpiModelSplit">0 / —</div>
+                <div class="stat-sub ltr-token" id="kpiThresholdsMeta">—</div>
+              </div>
+            </article>
+
+            <article class="stat-glow-card">
+              <div class="stat-card-top">
+                <span class="stat-label" data-i18n="kpi_peak">Peak NN Score</span>
+                <span class="stat-tag tag-amber" id="kpiInferModeTag" data-i18n="tag_real_infer">Real model · synthetic input</span>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-number ltr-token" id="kpiPeakScore">0.0000</div>
+                <div class="stat-sub ltr-token" id="kpiTimingMeta">—</div>
+              </div>
+            </article>
+          </section>
+
+          <!-- 4 Internal Pipeline Core Cards -->
+          <section class="cores-section">
+            <div class="section-title-bar">
+              <h2 data-i18n="sec_cores">Detection Pipeline Cores Status</h2>
+              <span class="section-caption" data-i18n="sec_cores_sub">Telemetry from the 4 internal stages of the flow threat engine</span>
+            </div>
+            <div class="cores-grid-4" id="pipelineCoresGrid"></div>
+          </section>
+
+          <!-- Timeline & Host Behavioral Risk Grid -->
+          <section class="charts-grid">
+            <div class="panel chart-card">
+              <div class="section-head">
+                <div>
+                  <h2 data-i18n="chart_timeline_title">Temporal Flow Detection Score Timeline</h2>
+                  <p class="section-sub" data-i18n="chart_timeline_sub">
+                    Hover over chart to inspect 3-seed ensemble probabilities vs. active NN threshold
+                  </p>
+                </div>
+                <div class="legend-inline">
+                  <span class="leg-item"><i class="swatch swatch-nn"></i><span data-i18n="leg_nn">NN Mean</span></span>
+                  <span class="leg-item"><i class="swatch swatch-b2"></i><span data-i18n="leg_b2">LightGBM B2 (Score)</span></span>
+                  <span class="leg-item"><i class="swatch swatch-th"></i><span data-i18n="leg_th">NN Threshold</span></span>
+                </div>
+              </div>
+              <div id="timelineChartWrap" class="svg-chart-wrap"></div>
+              <div id="timelineTooltip" class="chart-tooltip hidden"></div>
+            </div>
+
+            <div class="panel chart-card">
+              <div class="section-head">
+                <div>
+                  <h2 data-i18n="chart_hosts_title">Source Host Behavioral Risk</h2>
+                  <p class="section-sub" data-i18n="chart_hosts_sub">
+                    Click any source IP to inspect its flows in the table
+                  </p>
+                </div>
+              </div>
+              <div id="hostSummaryWrap" class="host-list"></div>
+            </div>
+          </section>
+
+          <!-- Security Monitor Threat Feed + Histogram -->
+          <section class="monitor-grid">
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <h2 data-i18n="sec_threat_feed">Active Threat Detections Monitor</h2>
+                  <p class="section-sub" data-i18n="sec_threat_feed_sub">
+                    Highest-scoring suspicious flows detected under active calibration
+                  </p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="jumpAllFlowsBtn" data-i18n="btn_open_full_table">
+                  Open Full Flow Table &amp; Export
+                </button>
+              </div>
+              <div id="overviewThreatFeed" class="threat-feed-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <h2 data-i18n="sec_dist_title">Ensemble Score Distribution</h2>
+                  <p class="section-sub" data-i18n="sec_dist_sub">
+                    Distribution of 3-seed NN and B2 probabilities across analyzed flows
+                  </p>
+                </div>
+                <div class="legend-inline">
+                  <span class="leg-item"><i class="swatch swatch-nn"></i><span data-i18n="leg_nn">NN Mean</span></span>
+                  <span class="leg-item"><i class="swatch swatch-b2-solid"></i><span data-i18n="leg_b2">LightGBM B2 (Score)</span></span>
+                </div>
+              </div>
+              <div id="overviewHistWrap" class="hist-wrap"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== TAB LIVE: LIVE MONITORING (60-S MICRO-BATCHES) ==================== -->
+        <div id="tab-live" class="tab-pane hidden">
+          <section class="panel live-banner-panel">
+            <div class="live-banner-main">
+              <div class="live-explain-box">
+                <span class="pulse-dot pulse-cyan"></span>
+                <p data-i18n="live_explain">
+                  Traffic is processed in 60-second micro-batches; an alert appears about 1–1.5 minutes after the activity starts.
+                </p>
+              </div>
+              <div class="live-controls-bar">
+                <div class="live-server-select-wrap">
+                  <label for="liveSensorSelect" data-i18n="live_lbl_server">Server:</label>
+                  <select id="liveSensorSelect">
+                    <option value="live">Server 2 (built-in)</option>
+                  </select>
+                </div>
+
+                <label class="toggle-pill admin-only" for="liveMaskIpToggle">
+                  <input type="checkbox" id="liveMaskIpToggle" />
+                  <span data-i18n="live_mask_ip">Mask IPs for Screen Recording (203.0.113.x)</span>
+                </label>
+
+                <label class="toggle-pill" for="liveShowSuppressedToggle">
+                  <input type="checkbox" id="liveShowSuppressedToggle" />
+                  <span data-i18n="live_show_suppressed">Show allow-listed rows</span>
+                </label>
+
+                <span class="status-chip ltr-token" id="liveRefreshStamp">
+                  <span class="pulse-live-auto" aria-hidden="true"></span>
+                  <span id="liveRefreshStampText">Auto 15s</span>
+                </span>
+                <button type="button" class="btn btn-secondary btn-sm" id="liveRefreshNowBtn">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                    <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                  </svg>
+                  <span data-i18n="live_btn_refresh">Refresh Now</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <div id="liveRemoteCalibNotice" class="callout sensor-calib-notice hidden">
+            <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span class="badge badge-synthetic" data-i18n="sensor_calib_tag">Server 2 threshold</span>
+            <span data-i18n="sensor_calib_notice">
+              Threshold 0.0431 is calibrated on Server 2 traffic and is reused here without recalibration.
+            </span>
+          </div>
+
+          <div id="liveUnavailableBox" class="alert alert-error hidden"></div>
+
+          <!-- Live KPI Cards -->
+          <section class="stats-grid-5" id="liveKpiGrid">
+            <article class="stat-glow-card" id="liveStatusCard">
+              <div class="stat-card-top">
+                <span class="stat-label" data-i18n="live_kpi_service">Capture &amp; Scoring Service</span>
+                <span class="stat-tag tag-emerald ltr-token" id="liveSystemdTag">systemd: —</span>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-number ltr-token" id="liveServiceState">—</div>
+                <div class="stat-sub ltr-token" id="liveBatches10m">—</div>
+              </div>
+            </article>
+
+            <article class="stat-glow-card">
+              <div class="stat-card-top">
+                <span class="stat-label" data-i18n="live_kpi_batch">Last 60-s Batch</span>
+                <span class="stat-tag ltr-token" id="liveProcTag">proc: —</span>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-number stat-number-md ltr-token" id="liveLastBatchAt">—</div>
+                <div class="stat-sub ltr-token" id="liveLastBatchMeta">—</div>
+              </div>
+            </article>
+
+            <article class="stat-glow-card">
+              <div class="stat-card-top">
+                <span class="stat-label" data-i18n="live_kpi_lag">Batch Pipeline Lag</span>
+                <span class="stat-tag ltr-token">60-s window</span>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-number ltr-token" id="liveLagVal">—</div>
+                <div class="stat-sub ltr-token" id="liveBatchLineMeta">—</div>
+              </div>
+            </article>
+
+            <article class="stat-glow-card">
+              <div class="stat-card-top">
+                <span class="stat-label" data-i18n="live_kpi_alerts">Active Source Alerts Today</span>
+                <span class="stat-tag tag-red ltr-token" id="liveSeverityBreakdownTag">high: 0</span>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-number text-red ltr-token" id="liveAlertsTodayVal">0</div>
+                <div class="stat-sub ltr-token" id="liveSuppressedMeta">—</div>
+              </div>
+            </article>
+
+            <article class="stat-glow-card">
+              <div class="stat-card-top">
+                <span class="stat-label" data-i18n="live_kpi_types">Count by Alert Type</span>
+                <span class="stat-tag tag-blue ltr-token" id="liveActiveSensorTag">Server 2</span>
+              </div>
+              <div class="stat-card-body live-type-counts ltr-token" id="liveTypeCountsWrap">
+                <div>port_scan: <strong>0</strong></div>
+                <div>ssh_bruteforce_suspected: <strong>0</strong></div>
+                <div>model_alert_port_*: <strong>0</strong></div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Live Alerts Table + Event Feed -->
+          <section class="live-main-grid">
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <h2 data-i18n="live_sec_alerts">Current Source Alerts (alerts_current.csv)</h2>
+                  <p class="section-sub" id="liveAlertsSubLabel">—</p>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table compact-table" id="liveAlertsTable">
+                  <thead>
+                    <tr>
+                      <th data-i18n="th_live_src">Src IP</th>
+                      <th data-i18n="th_live_type">Alert Type</th>
+                      <th data-i18n="th_live_sev">Severity</th>
+                      <th data-i18n="th_live_reasons">Reasons</th>
+                      <th class="num" data-i18n="th_live_nn">nn_max</th>
+                      <th class="num" data-i18n="th_live_flows">Flows</th>
+                      <th class="num" data-i18n="th_live_nports">n_ports</th>
+                      <th class="num" data-i18n="th_live_topport">top_port</th>
+                      <th data-i18n="th_live_first">first_seen</th>
+                      <th data-i18n="th_live_last">last_seen</th>
+                    </tr>
+                  </thead>
+                  <tbody id="liveAlertsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <h2 data-i18n="live_sec_events">Latest Alert &amp; System Event Stream (alerts.jsonl)</h2>
+                  <p class="section-sub" data-i18n="live_sec_events_sub">
+                    Tail of the newest 100 new / update / system events (newest first)
+                  </p>
+                </div>
+              </div>
+              <div id="liveEventsFeed" class="live-events-list"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== TAB 2: THREATS & FLOW LOGS ==================== -->
+        <div id="tab-flows" class="tab-pane hidden">
+          <section class="panel">
+            <div class="section-head table-head-wrap">
+              <div>
+                <h2 data-i18n="sec_table">Flow-Level Detection Results &amp; 3-Seed Verification</h2>
+                <p class="section-sub" id="tableCountLabel">—</p>
+              </div>
+
+              <div class="export-btns">
+                <button type="button" class="btn btn-primary btn-sm" id="exportCsvBtn">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  <span data-i18n="btn_dl_csv">Download Results (CSV)</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="exportParquetBtn">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  <span data-i18n="btn_dl_parquet">Download Results (Parquet)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <div class="pill-tabs" id="verdictTabs">
+                <button type="button" class="pill active" data-filter="all" data-i18n="flt_all">All Flows</button>
+                <button type="button" class="pill" data-filter="consensus" id="pillConsensusBtn" data-i18n="flt_consensus">Primary Alerts</button>
+                <button type="button" class="pill" data-filter="suspicious" id="pillAnyBtn" data-i18n="flt_any">Any Alert</button>
+                <button type="button" class="pill" data-filter="benign" data-i18n="flt_benign">Benign Only</button>
+              </div>
+
+              <div class="filter-inputs">
+                <input type="search" id="searchBox" placeholder="Filter by IP, Port, Protocol, Verdict..." />
+                <select id="sortSelect">
+                  <option value="nn_desc" selected>Sort: NN Score (High → Low)</option>
+                  <option value="b2_desc">Sort: B2 Score (High → Low)</option>
+                  <option value="row_asc">Sort: Capture Order (1 → N)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table" id="flowsTable">
+                <thead>
+                  <tr>
+                    <th class="num">#</th>
+                    <th>Src IP</th>
+                    <th>Dst IP : Port</th>
+                    <th>Proto</th>
+                    <th>Timestamp</th>
+                    <th class="num">Duration (µs)</th>
+                    <th class="num">NN Score (3-Seed Mean)</th>
+                    <th class="num" id="thB2ColHeader">B2 Score (3-Seed Mean)</th>
+                    <th>Verdict</th>
+                    <th>Seeds</th>
+                  </tr>
+                </thead>
+                <tbody id="flowsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== TAB 3: 83-FEATURE VALIDATOR ==================== -->
+        <div id="tab-schema" class="tab-pane hidden">
+          <section id="validationSection" class="panel">
+            <div class="section-head">
+              <div>
+                <h2 data-i18n="sec_validation">83-Feature Schema, Canonical Order &amp; Data Health Verification</h2>
+                <p class="section-sub ltr-token" id="sourceFileLabel">—</p>
+              </div>
+              <div class="filter-inputs schema-search-wrap">
+                <input type="search" id="schemaSearchBox" placeholder="Search 83 canonical feature names..." />
+              </div>
+            </div>
+
+            <div class="val-grid" id="valBadgesGrid"></div>
+            <div id="valWarnings" class="warnings-list hidden"></div>
+
+            <div class="manifest-drawer">
+              <div class="table-scroll manifest-scroll">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th class="num">#</th>
+                      <th>Canonical Feature Name</th>
+                      <th>Matched Input Column</th>
+                      <th class="num">Input Pos</th>
+                      <th>Order Check</th>
+                      <th class="num">NaN / Inf</th>
+                    </tr>
+                  </thead>
+                  <tbody id="manifestBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== TAB 4: CALIBRATION & ENGINE ==================== -->
+        <div id="tab-calibration" class="tab-pane hidden">
+          <section class="stats-grid-4" id="perfMetricsGrid">
+            <div class="panel metric-mini-card">
+              <div class="metric-mini-head">
+                <span data-i18n="perf_prep">Preprocessing Latency</span>
+                <strong class="ltr-token" id="perfPrepMs">— ms</strong>
+              </div>
+              <div class="bar-track"><div class="bar-fill fill-blue" id="perfPrepBar" style="width: 30%"></div></div>
+              <span class="metric-mini-sub" data-i18n="perf_prep_sub">log1p + StandardScaler + 128-window</span>
+            </div>
+
+            <div class="panel metric-mini-card">
+              <div class="metric-mini-head">
+                <span data-i18n="perf_infer">Ensemble Inference</span>
+                <strong class="ltr-token" id="perfInferMs">— ms</strong>
+              </div>
+              <div class="bar-track"><div class="bar-fill fill-blue" id="perfInferBar" style="width: 65%"></div></div>
+              <span class="metric-mini-sub" data-i18n="perf_infer_sub">3× ONNX Neural + 3× LightGBM B2</span>
+            </div>
+
+            <div class="panel metric-mini-card">
+              <div class="metric-mini-head">
+                <span data-i18n="perf_tput">Engine Throughput</span>
+                <strong class="ltr-token" id="perfTput">— /s</strong>
+              </div>
+              <div class="bar-track"><div class="bar-fill fill-blue" style="width: 92%"></div></div>
+              <span class="metric-mini-sub" data-i18n="perf_tput_sub">Flows analyzed per second</span>
+            </div>
+
+            <div class="panel metric-mini-card">
+              <div class="metric-mini-head">
+                <span data-i18n="perf_sha">Bundle Integrity</span>
+                <strong class="ltr-token" id="perfShaCount">11 / 11</strong>
+              </div>
+              <div class="bar-track"><div class="bar-fill fill-emerald" style="width: 100%"></div></div>
+              <span class="metric-mini-sub" data-i18n="perf_sha_sub">Cryptographic SHA-256 verified</span>
+            </div>
+          </section>
+
+          <section class="monitor-grid">
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <h2 data-i18n="calib_matrix_title">Calibration Profiles &amp; Legacy CIC Thresholds</h2>
+                  <p class="section-sub" data-i18n="calib_matrix_sub">
+                    Server 2 v2 calibration is recommended for real traffic; CIC entries reflect original v1 calibration copied unchanged into the v2 bundle
+                  </p>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Profile</th>
+                      <th>Operating Target</th>
+                      <th class="num">NN Threshold</th>
+                      <th class="num">LightGBM B2 Threshold</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="thresholdsMatrixBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <h2 data-i18n="sha_ledger_title">Unmodified Model Bundle SHA-256 Ledger</h2>
+                  <p class="section-sub" data-i18n="sha_ledger_sub">
+                    Verified at startup against BUNDLE_SHA256.txt (zero weight or runtime modifications)
+                  </p>
+                </div>
+              </div>
+              <div class="table-scroll manifest-scroll">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Artifact File</th>
+                      <th>SHA-256 Prefix</th>
+                      <th>Verification</th>
+                    </tr>
+                  </thead>
+                  <tbody id="shaLedgerBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Verified Empirical Evaluation Ledger (Exact Verbatim Results & Source Labels) -->
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2 data-i18n="verified_res_title">Verified Evaluation Results &amp; Known Limitations (Server 2)</h2>
+                <p class="section-sub" data-i18n="verified_res_sub">
+                  Exact measured outcomes and conditions on real internet traffic without synthetic extrapolation
+                </p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_vres_metric">Result</th>
+                    <th data-i18n="th_vres_val">Value</th>
+                    <th data-i18n="th_vres_src">Source / conditions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>SSH brute-force sources detected (unseen public server, real internet attacks)</td>
+                    <td><strong>26 of 29 (90%) at a threshold giving ~1% FP on benign flows</strong></td>
+                    <td>Server 2, 2026-11-28, 121,931 flows</td>
+                  </tr>
+                  <tr>
+                    <td>Active malicious sources detected (≥10 flows), model alone → model + aggregation layer</td>
+                    <td><strong>14.1% → 37.0% (37 → 97 of 262); FP on confirmed-benign sources unchanged (10 of 154)</strong></td>
+                    <td>Held-out day 2026-11-29; thresholds tuned on 2026-11-28; ground truth = ipsum ≥3 lists or blocklist.de</td>
+                  </tr>
+                  <tr>
+                    <td>Live loop vs whole-hour scoring</td>
+                    <td><strong>per-flow score difference 0.0; alerts 69 of 69 identical</strong></td>
+                    <td>5,927 flows, 60 one-minute batches</td>
+                  </tr>
+                  <tr>
+                    <td>Live nmap scan → alert</td>
+                    <td><strong>≈ 80 s from scan start</strong></td>
+                    <td>2026-12-01, top-300-ports SYN scan</td>
+                  </tr>
+                  <tr>
+                    <td>Known weakness</td>
+                    <td><strong>Port scans from unseen internet scanners: model alone ~3%; single-packet sources are not detectable from flow features</strong></td>
+                    <td>Server 2, 2026-11-28</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== TAB SENSORS: CONNECTED SERVERS ==================== -->
+        <div id="tab-sensors" class="tab-pane hidden">
+          <section class="panel live-banner-panel">
+            <div class="live-banner-main">
+              <div class="live-explain-box">
+                <span class="pulse-dot pulse-emerald"></span>
+                <div>
+                  <strong class="sensors-banner-title" data-i18n="sensors_title">Connected Servers — Push-Only Remote Capture Sensors</strong>
+                  <p class="sensors-banner-sub" data-i18n="sensors_sub">
+                    Connect any owned or authorised Linux host over outbound TLS (60-s classic PCAP chunks). The central server stores zero SSH keys or host passwords.
+                  </p>
+                </div>
+              </div>
+              <div class="live-controls-bar">
+                <label class="toggle-pill admin-only" for="sensorsMaskIpToggle">
+                  <input type="checkbox" id="sensorsMaskIpToggle" />
+                  <span data-i18n="live_mask_ip">Mask IPs for Screen Recording (203.0.113.x)</span>
+                </label>
+
+                <span class="status-chip ltr-token" id="sensorsActiveQuotaBadge">Active remote: 0 / 3</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="sensorsRefreshBtn">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                    <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                  </svg>
+                  <span data-i18n="live_btn_refresh">Refresh Now</span>
+                </button>
+                <button type="button" class="btn btn-primary btn-sm admin-only" id="openAddSensorModalBtn" data-i18n="btn_add_server">
+                  + Connect a Server
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <div class="callout sensor-calib-notice" id="sensorsTabCalibNotice">
+            <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span class="badge badge-synthetic" data-i18n="sensor_calib_tag">Server 2 threshold</span>
+            <span data-i18n="sensor_calib_notice">
+              Threshold 0.0431 is calibrated on Server 2 traffic and is reused here without recalibration.
+            </span>
+          </div>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2 data-i18n="sensors_table_title">Registered Capture Sensors &amp; Built-In Central Node</h2>
+                <p class="section-sub" id="sensorsTableSub" data-i18n="sensors_table_sub">
+                  Up to 3 active remote sensor processors run concurrently alongside built-in Server 2 live capture
+                </p>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table compact-table" id="sensorsTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_sen_name">Name</th>
+                    <th data-i18n="th_sen_status">Status</th>
+                    <th data-i18n="th_sen_upload">Last Upload</th>
+                    <th data-i18n="th_sen_batch">Last Batch</th>
+                    <th class="num" data-i18n="th_sen_lag">Lag</th>
+                    <th data-i18n="th_sen_alerts">High / Med Alerts</th>
+                    <th class="num" data-i18n="th_sen_actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sensorsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <span data-i18n="footer_note">
+          Hackathon Prototype • Powered by Unmodified IDSRuntime (ONNX QualityAwareDetector + LightGBM B2) • File Analysis + 60-s Live Micro-Batches
+        </span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== ADD SERVER MODAL ==================== -->
+  <div id="addSensorModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addSensorModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="addSensorModalTitle" data-i18n="modal_add_title">Connect a Remote Server</h2>
+        <button type="button" class="modal-close-btn" id="closeAddSensorTopBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="callout sensor-warnings-box">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <ul class="callout-body">
+          <li data-i18n="warn_auth_only">Install only on servers you own or are authorised to monitor.</li>
+          <li data-i18n="warn_deps">Needs root, tcpdump, Docker is NOT needed on the monitored server.</li>
+          <li data-i18n="warn_lan_span">For other machines on a LAN, install the sensor on each machine, or on a host connected to a switch mirror (SPAN) port.</li>
+          <li class="warn-calib-item" data-i18n="sensor_calib_notice">Threshold 0.0431 is calibrated on Server 2 traffic and is reused here without recalibration.</li>
+        </ul>
+      </div>
+
+      <form id="addSensorForm" class="sensor-form" novalidate>
+        <div class="field">
+          <label for="sensorNameInput" data-i18n="lbl_sen_name">Server Name / ID</label>
+          <input type="text" id="sensorNameInput" maxlength="64" placeholder="srv1" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="sensorIpsInput" data-i18n="lbl_sen_ips">Server Public IP(s) (comma-separated)</label>
+          <input type="text" id="sensorIpsInput" placeholder="203.0.113.10" autocomplete="off" />
+        </div>
+        <div id="addSensorError" class="alert alert-error hidden" role="alert"></div>
+        <div class="modal-actions" id="addSensorFormActions">
+          <button type="button" class="btn btn-outline" id="cancelAddSensorBtn" data-i18n="btn_cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="submitAddSensorBtn" data-i18n="btn_create_sensor">Generate Sensor Token &amp; Install Command</button>
+        </div>
+      </form>
+
+      <div id="sensorCreatedResult" class="sensor-created-box hidden">
+        <div class="alert alert-ok" id="createdTokenNotice" data-i18n="msg_token_once">
+          Sensor registered! Save or run the command now — the token is shown ONCE and only its SHA-256 hash is stored on the server.
+        </div>
+
+        <div class="field">
+          <label data-i18n="lbl_token_once">One-Time Bearer Token</label>
+          <div class="token-row">
+            <code class="token-display ltr-token" id="createdSensorToken">—</code>
+            <button type="button" class="btn btn-secondary btn-sm" id="toggleTokenBtn">Show once</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="cmd-head-row">
+            <label data-i18n="lbl_install_cmd">Run on the Monitored Server</label>
+            <button type="button" class="btn btn-secondary btn-sm" id="copyInstallCmdBtn" data-i18n="btn_copy_cmd">Copy Command</button>
+          </div>
+          <pre class="cmd-pre ltr-token" id="createdInstallCmd"></pre>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="doneSensorModalBtn" data-i18n="btn_done">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="static/app.js"></script>
+</body>
+</html>

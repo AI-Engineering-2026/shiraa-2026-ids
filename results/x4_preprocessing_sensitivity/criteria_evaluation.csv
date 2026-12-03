@@ -1,0 +1,7 @@
+fold,role,C1_ranking_NN_vs_B2_changed,C2_max_abs_d_recall,C2_triggered,C3_max_abs_d_fpr,C3_triggered
+F1_DoS,target,True,0.3117786014775079,True,0.0002350000000000004,False
+F2_DDoS,target,True,0.06050828108594708,True,0.00016933333333333318,False
+F3_BruteForce,target,True,0.9107254688684532,True,0.0020099056613753254,True
+F4_Web,control,True,0.7252368647717484,True,0.003296642283080938,True
+F5_Scan,control,False,0.1112546225233882,True,0.00035166666666666766,False
+F6_Botnet,control,False,0.5831738098387131,True,0.000746275553583971,True

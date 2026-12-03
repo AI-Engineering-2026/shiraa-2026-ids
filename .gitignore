@@ -1,0 +1,30 @@
+# Captured network traffic, live alerts, and runtime logs
+*.pcap
+*.pcap.gz
+*.pcap.*
+*.jsonl
+*.log
+
+# Secrets, credentials, and TLS material
+.env
+.env.*
+!.env.example
+*.htpasswd
+*.pem
+*.key
+*.crt
+
+# Python / Node / OS artifacts
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+node_modules/
+.DS_Store
+
+# Runtime state & scratch directories
+data/
+sensors/
+spool/
+failed/
+scratch/

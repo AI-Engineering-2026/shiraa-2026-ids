@@ -1,0 +1,10 @@
+check,ok,detail
+calibration rows are never training targets,True,
+holdout attack rows are never training targets,True,
+calibration rows are pure benign,True,
+NN input shape and finite values,True,"(4, 128, 87)"
+B2 input finite,True,
+Flow Duration is a model feature (runtime needs it for flow end time),True,
+FT batch builds,True,"(64, 128, 87)"
+v2 ONNX == PyTorch (<1e-4),True,1.64e-07
+v2 golden: deployed ONNX CPU vs GPU torch agree (<5e-3),True,1.64e-03

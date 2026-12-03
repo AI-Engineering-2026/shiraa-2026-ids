@@ -1,0 +1,213 @@
+{
+  "ad": {
+    "features": "same 432 as B2",
+    "max_features": 1.0,
+    "max_samples": 256,
+    "model": "IsolationForest per network",
+    "n_estimators": 300,
+    "random_state": "seed",
+    "score": "-score_samples (higher = more anomalous)",
+    "train": "300,000 pure-benign flows per network from the fold's training days (rng [20261102, 400+fold, network])"
+  },
+  "b2": {
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "early_stopping": null,
+    "feature_fraction": 0.8,
+    "features": "current flow + mean/max/coverage over the last 32 and 128 flows (432)",
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 100,
+    "num_boost_round": 300,
+    "num_leaves": 127,
+    "train_sample": "800,000 of the fold targets (rng [20261102, 300+fold])"
+  },
+  "bug_policy": "only errors that invalidate the experiment are fixed (crash, failed check, misaligned scores/labels); every fix is logged in deviations_log.md and the affected fold is re-run completely; recipes, thresholds and folds are never changed because of results",
+  "calibration_rule": "per network: pure-benign flows of the fold's val days, 300,000 sampled (all if fewer) with rng [20261102, 100+fold, network]; thresholds with the tie-safe fpr_threshold of v5; validation is used for nothing else",
+  "caveats": [
+    "V7 is a post-X4 corrective replication, not the original preregistered V6 experiment",
+    "Per-fold retained-feature dimensions may differ; NN input layer parameter count may differ",
+    "V6 frozen cohort and training semantics must be independently verified"
+  ],
+  "confidence_intervals": {
+    "auc": "stratified bootstrap, 200 resamples, each capped at 50,000 flows per class",
+    "dependence": "flows inside a day/session are correlated, so flow-level intervals are optimistic; sensitivity: host-cluster bootstrap (1,000 resamples, clusters = source hosts) for recall and FPR, and recall per test day",
+    "macro": "bootstrap over folds x seeds, 10,000 resamples",
+    "recall_fpr": "Wilson 95% per fold x network x model x seed"
+  },
+  "data": "Original raw Layer-1 Parquet in frozen V6 row order + V6 Q/seg/meta for immutable flow identities",
+  "decision_rule": "model A is better than B on unseen families iff (1) higher macro recall at 0.1% (mean over folds and seeds), (2) higher in at least 4 of 6 folds (fold mean over seeds) and (3) higher macro ROC-AUC; otherwise 'no clear difference'; HY excluded",
+  "eval_set_rule": "all held-out-family flows of the test days (both networks) + 1,000,000 pure-benign flows per network sampled uniformly without replacement from the test days (all if fewer) + all Attempted flows of the test days; drawn once per fold BEFORE any training with rng [20261102, fold]; SHA-256 recorded in fold_manifest.json; identical for all models and seeds; benign weight = pool size / sample size, other flows weight 1",
+  "exclusion_rule": "no flow whose ORIGINAL label (Attempted variants included) maps to a held-out family may appear in training targets, history windows of training/calibration targets, AD training, scaler statistics or calibration; audited automatically before training (L-2); families removed only because they share a test/val day are documented",
+  "final_campaign_of_paper_1": true,
+  "folds": {
+    "F1_DoS": {
+      "held_out": [
+        "DoS"
+      ],
+      "test": [
+        "wednesday",
+        "15-02-2018",
+        "16-02-2018"
+      ],
+      "val": [
+        "monday",
+        "22-02-2018"
+      ]
+    },
+    "F2_DDoS": {
+      "held_out": [
+        "DDoS"
+      ],
+      "test": [
+        "friday",
+        "20-02-2018",
+        "21-02-2018"
+      ],
+      "val": [
+        "monday",
+        "22-02-2018"
+      ]
+    },
+    "F3_BruteForce": {
+      "held_out": [
+        "BruteForce"
+      ],
+      "test": [
+        "tuesday",
+        "14-02-2018"
+      ],
+      "val": [
+        "monday",
+        "22-02-2018"
+      ]
+    },
+    "F4_Web": {
+      "held_out": [
+        "Web"
+      ],
+      "test": [
+        "thursday",
+        "22-02-2018",
+        "23-02-2018"
+      ],
+      "val": [
+        "monday",
+        "01-03-2018"
+      ]
+    },
+    "F5_Scan": {
+      "held_out": [
+        "PortScan",
+        "Infiltration"
+      ],
+      "test": [
+        "thursday",
+        "friday",
+        "28-02-2018",
+        "01-03-2018"
+      ],
+      "val": [
+        "monday",
+        "22-02-2018"
+      ]
+    },
+    "F6_Botnet": {
+      "held_out": [
+        "Botnet"
+      ],
+      "test": [
+        "friday",
+        "02-03-2018"
+      ],
+      "val": [
+        "monday",
+        "22-02-2018"
+      ]
+    }
+  },
+  "fpr_budgets": [
+    0.0001,
+    0.001,
+    0.01
+  ],
+  "frozen_on": "2026-11-02",
+  "frozen_original_results": "./results/v6_lofo",
+  "hy": {
+    "pairing": "B2 seed s with AD seed s",
+    "role": "secondary (not in the decision rule)",
+    "rule": "per network: max(ECDF of B2 on validation benign, ECDF of AD on validation benign); its OWN threshold calibrated on validation only"
+  },
+  "metrics": {
+    "primary": "held-out-family recall at the per-network 0.1% validation threshold; macro = mean over the 6 folds (equal weight); pooled and per network; mean ± std over seeds",
+    "secondary": "ROC-AUC and PR-AUC (weighted) held-out family vs benign; actual test FPR per network; weighted precision; alarm rate on Attempted; recall per original label",
+    "sensitivity": "macro without F4_Web (387 flows)"
+  },
+  "nn": {
+    "architecture": "A7 full model of v5 (unchanged)",
+    "attempted_as_hard_negatives": true,
+    "batch": 512,
+    "checkpoint": "last epoch (no selection)",
+    "epochs": 4,
+    "label_smoothing": 0.02,
+    "lr": 0.001,
+    "missing_data_augmentation": true
+  },
+  "parent_v6_protocol_sha256": "4c1b066d7c57851eed78f4c966922c321b7c250c138f155617809b47b39b6c92",
+  "post_freeze_policy": "no retraining or tuning after V7 except fixes of validity errors, logged in deviations_log.md",
+  "preprocessing_correction": "train-eligible-row-only raw slog statistics per fold, train-only constant column selection, same fold transform on train/calibration/eval, 8-clip float16; second-stage scaler sampled only from eligible training rows",
+  "preserved_results": [
+    "./results/v51_scenario",
+    "./results/v52_forward"
+  ],
+  "primary_fpr": 0.001,
+  "role": "V7 is the primary LOFO evaluation of paper 1; its decision-rule verdicts are the main verdicts. V6 is reported as the original pre-registered run; V6 vs V7 differences and X-4 are discussed openly.",
+  "scaler_rule": "per fold: train-only raw statistics, then V6 sampled training-only fold-normalization and DEV-002 floor",
+  "scan_merge_reason": "PortScan and Infiltration form one fold: 71,767/71,803 Infiltration flows of 2017 are 'Infiltration - Portscan' and 89,374/89,663 of 2018 are 'Infiltration - NMAP Portscan' (99.8% together); results are reported per family and per original label",
+  "scratch_location": "temporary fold X on local SSD scratch, deleted after the fold's scores are verified",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "targets_rule": "same as v5: benign 1,000,000 per network (all if fewer), each attack family clipped to [3,000, 150,000] per network, all Attempted of non-held-out families; drawn once per fold with rng [20261102, 200+fold]; identical for all models and seeds",
+  "test_rule": "no model selection; validation only for calibration; each model scores its fold's evaluation set once",
+  "train_days_rule": "every day that is neither a test day nor a val day of the fold",
+  "v6_source_notebook_sha256_at_v7_freeze": "85b52c71cafe2eb5ca5ede631590cc0acab984e78bac0858a2823c5ded5affcc",
+  "v6_vs_v7_comparison": "descriptive, per fold and model: recall at every budget, test FPR per network, ROC-AUC, and the decision-rule verdicts; X-4 criteria C1-C4 thresholds reused as descriptive flags only",
+  "version": "lofo_v2_corrective",
+  "x4_criteria_frozen": {
+    "control_folds": [
+      "F4_Web",
+      "F5_Scan",
+      "F6_Botnet"
+    ],
+    "controls": "the same criteria are evaluated on F4-F6, whose shared statistics contain no test day: an effect that appears in the targets AND the controls is general sensitivity to preprocessing, one that appears only in the targets is attributable to the shared statistics",
+    "counterfactual": "Layer-1 slog -> z statistics recomputed per fold on its training days (held-out family incl. Attempted excluded, both networks pooled, all flows, as in B-4); clip 8; float16; features with fold std <= 1e-8 set to 0 (Layer-1 would drop them; frozen models need the column); fold re-normalisation re-derived on the SAME L-2 sample (rng [20261102, 500+fold]); DEV-002 floor 0.01",
+    "criterion_models": [
+      "NN",
+      "B2",
+      "AD"
+    ],
+    "descriptive_only": [
+      "HY"
+    ],
+    "limitation": "frozen models only: X-4 cannot exclude an effect of the shared preprocessing on the learned weights (training path)",
+    "material_if_any_for_a_target_fold": {
+      "C1_ranking": "fold-level order of NN vs B2 (mean recall over seeds, pooled networks, primary budget) differs after vs before",
+      "C2_recall": "|after - before| of fold-level mean recall (pooled networks, primary) > 0.01 for NN, B2 or AD",
+      "C3_fpr": "|after - before| of fold-level mean test FPR (per network, primary) > 0.0005 for NN, B2 or AD",
+      "C4_verdicts": "any pre-registered decision-rule verdict (NN-B2, NN-AD, B2-AD; all 6 folds and without F4_Web) changes when F1-F3 use their after values and F4-F6 keep their before values"
+    },
+    "models_frozen": "no training; NN/B2 = saved checkpoints/models; AD = deterministic refit of the frozen recipe on the ORIGINAL inputs",
+    "name": "X-4 preprocessing sensitivity without retraining",
+    "primary_budget": 0.001,
+    "status": "EXPLORATORY: written after the LOFO campaign, NOT part of protocol_lofo_v1; decision points only",
+    "target_folds": [
+      "F1_DoS",
+      "F2_DDoS",
+      "F3_BruteForce"
+    ],
+    "thresholds": "re-calibrated on the counterfactual validation scores only, frozen rule (per network, pure benign, tie-safe)"
+  },
+  "x4_criteria_sha256": "060b0c8c3ed3be0f65bbb1e7ef3cbf2016c50f33fb0f51f1718addea7f4fd4b2"
+}

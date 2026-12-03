@@ -1,0 +1,9 @@
+run,attack,flows,nn_cic,nn_cal04,b2_cic
+run1,dos,16162,0.9939,0.9617,1.0
+run1,portscan,99849,0.9999,0.9997,1.0
+run1,ssh_bruteforce,237,0.8312,0.3291,0.962
+run1,web_attack,608,1.0,0.9901,1.0
+run2,dos,8471,0.9937,0.9838,0.9999
+run2,portscan,336701,1.0,0.9999,1.0
+run2,ssh_bruteforce,152,0.9934,0.9934,1.0
+run2,web_attack,446,1.0,0.9933,1.0

@@ -1,0 +1,18 @@
+[Unit]
+Description=Layer-2 IDS live loop (60s micro-batch)
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+EnvironmentFile=-/etc/ids/ids.env
+ExecStartPre=-/usr/sbin/ethtool -K eth0 gro off tso off gso off lro off
+ExecStart=/opt/shiraa-ids/.venv/bin/python /opt/shiraa-ids/ids/ids_live.py --bundle /opt/shiraa-ids/ids_bundle_v2_ft --workdir /var/lib/ids/live --iface eth0 --chunk 60 --config /etc/ids/live_config.json
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=append:/var/lib/ids/live/live.log
+StandardError=append:/var/lib/ids/live/live.log
+
+[Install]
+WantedBy=multi-user.target

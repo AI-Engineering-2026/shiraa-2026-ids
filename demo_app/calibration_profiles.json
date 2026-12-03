@@ -1,0 +1,60 @@
+{
+  "default_upload_profile": "server2_v2",
+  "default_sample_profile": "cic_2017",
+  "default_sample_budget": "0.001",
+  "profiles": {
+    "server2_v2": {
+      "source": "static",
+      "nn_mean": 0.0431,
+      "b2_mean": null,
+      "label_en": "Server 2 calibration (v2)",
+      "label_ar": "معايرة سيرفر 2 (v2)",
+      "note_en": "NN threshold = 99th percentile of NN scores on the server's own outbound traffic (2026-11-28, 13,208 flows): about 1% of flows. B2 is not calibrated for this network and does not raise alarms in this profile.",
+      "note_ar": "عتبة NN = المئين 99 لدرجات الموديول على ترافيك السيرفر الصادر (2026-11-28، 13,208 تدفّق): حوالي 1% من التدفّقات. B2 غير معاير لهذه الشبكة ولا يطلق إنذارات في هذا الملف."
+    },
+    "cic_2017": {
+      "source": "bundle",
+      "bundle_key": "cic_2017",
+      "label_en": "CIC-2017 (v1, not v2)",
+      "label_ar": "CIC-2017 (معايرة v1 فقط)",
+      "note_en": "CIC budgets — original v1 calibration, not recalibrated for v2. Thresholds were calibrated on CIC-IDS-2017 benign flows for the v1 model and copied unchanged into the fine-tuned v2 bundle.",
+      "note_ar": "ميزانيات CIC — معايرة الموديول الأصلي v1، غير معادة لـ v2. تم حساب هذه العتبات على تدفقات CIC-IDS-2017 السليمة للموديول الأصلي v1 ونُسخت دون إعادة معايرة بعد الضبط الدقيق لـ v2.",
+      "budget_labels": {
+        "0.0001": {
+          "label_en": "CIC 1e-4 (v1, not v2)",
+          "label_ar": "هدف CIC 1e-4 (معايرة v1 فقط)"
+        },
+        "0.001": {
+          "label_en": "CIC 1e-3 (v1, not v2)",
+          "label_ar": "هدف CIC 1e-3 (معايرة v1 فقط)"
+        },
+        "0.01": {
+          "label_en": "CIC 1e-2 (v1, not v2)",
+          "label_ar": "هدف CIC 1e-2 (معايرة v1 فقط)"
+        }
+      }
+    },
+    "cic_2018": {
+      "source": "bundle",
+      "bundle_key": "cic_2018",
+      "label_en": "CIC-2018 (v1, not v2)",
+      "label_ar": "CIC-2018 (معايرة v1 فقط)",
+      "note_en": "CIC budgets — original v1 calibration, not recalibrated for v2. Thresholds were calibrated on CSE-CIC-IDS-2018 benign flows for the v1 model and copied unchanged into the fine-tuned v2 bundle.",
+      "note_ar": "ميزانيات CIC — معايرة الموديول الأصلي v1، غير معادة لـ v2. تم حساب هذه العتبات على تدفقات CSE-CIC-IDS-2018 السليمة للموديول الأصلي v1 ونُسخت دون إعادة معايرة بعد الضبط الدقيق لـ v2.",
+      "budget_labels": {
+        "0.0001": {
+          "label_en": "CIC 1e-4 (v1, not v2)",
+          "label_ar": "هدف CIC 1e-4 (معايرة v1 فقط)"
+        },
+        "0.001": {
+          "label_en": "CIC 1e-3 (v1, not v2)",
+          "label_ar": "هدف CIC 1e-3 (معايرة v1 فقط)"
+        },
+        "0.01": {
+          "label_en": "CIC 1e-2 (v1, not v2)",
+          "label_ar": "هدف CIC 1e-2 (معايرة v1 فقط)"
+        }
+      }
+    }
+  }
+}
