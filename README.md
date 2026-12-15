@@ -8,7 +8,8 @@
 2. **Source-Level Behavioural Scan Layer (`ids/scan_layer.py`)**: Aggregates per-flow neural scores into one actionable alert per source per day and adds multi-window (`1h` / `1d`) low-packet port-scan and SSH brute-force detection that single-flow classifiers cannot observe from 1–2 packet probes.
 3. **60-Second Micro-Batch Pipeline & Remote Sensor Ingest (`ids/ids_live.py` + `sensor/ids_sensor.sh` + `demo_app/`)**: Captures local traffic via `tcpdump`, extracts flows via `CICFlowMeter` (`cicflowmeter:cns2022`), scores micro-batches every 60 seconds, accepts compressed `.pcap.gz` uploads over HTTPS (per-sensor Bearer token) from lightweight remote Linux sensors, and serves a bilingual (Arabic/English) read-only live dashboard with server-side RFC 5737 IP pseudonymization for public visitors.
 
-- **Live Public Demo (Read-Only, Pseudonymized)**: [https://a.blue5858.org](https://a.blue5858.org)
+
+
 - **Demo Video**: [Watch on Google Drive](https://drive.google.com/drive/folders/18_uclEDGK0ZIS3N1JiCV2vswLLUkQFYH?usp=sharing)
 ---
 
